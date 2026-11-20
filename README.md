@@ -1,17 +1,17 @@
 # AI-Based Predictive Maintenance with Limited Failure Data
-# AI-Based Predictive Maintenance — Enhanced Version
 
-**Enhanced by Basit Baig**
-
-This repository is an enhanced version of the original project developed by Haq Nawaz.
-
-**Original Repository:** https://github.com/haqnawaz82/Predictive-Maintenance-AI
-
-This enhanced version includes additional machine learning experiments, model evaluation, feature importance analysis, hyperparameter tuning, and RUL prediction improvements.
-
----
+**Developed by Basit Baig**
 
 A machine-learning research project investigating **Remaining Useful Life (RUL) prediction** for simulated aircraft engines, with a focus on model performance when fewer labeled training-engine trajectories are available.
+
+This repository builds upon the original project by Haq Nawaz and includes additional machine-learning experiments, model evaluation, feature importance analysis, hyperparameter tuning, and RUL prediction improvements.
+
+**Project Developer:** Basit Baig  
+**GitHub:** https://github.com/Basit366
+
+**Original Project:** [Predictive Maintenance AI](https://github.com/haqnawaz82/Predictive-Maintenance-AI)
+
+---
 
 ## Research Objectives
 
@@ -152,11 +152,9 @@ The evaluation uses simulated cutoff points from training trajectories that run 
 
 These results are preliminary and must not be interpreted as an improvement in official test performance. The official test results reported above remain unchanged, and bias correction has not been adopted as the final model.
 
-## Project Structure
-## Additional Experiments and Improvements
-## Enhanced Model Performance
+## Model Performance
 
-The enhanced Extra Trees model was evaluated using an engine-level training and validation split.
+The Extra Trees model was evaluated using an engine-level training and validation split.
 
 | Metric | Result |
 |---|---:|
@@ -177,30 +175,36 @@ The enhanced Extra Trees model was evaluated using an engine-level training and 
 
 **Evaluation Note:** The configuration was selected through hyperparameter tuning using the same validation split. Therefore, these results may contain model-selection bias and should not be treated as an independent final test score.
 
-This enhanced version includes additional development and experimentation:
+## Additional Experiments and Improvements
 
 ### 1. Feature Importance Analysis
+
 - Identifies important sensor features using Extra Trees.
 - Generates feature importance rankings and visualizations.
 
 ### 2. Hyperparameter Tuning
+
 - Compares Random Forest and Extra Trees configurations.
 - Tests different estimator counts, leaf sizes, and feature selections.
 
 ### 3. Model Evaluation
+
 - Evaluates the selected Extra Trees configuration.
 - Reports MAE and RMSE.
 - Generates actual-versus-predicted plots.
 
 ### 4. Engine-Level Error Analysis
+
 - Examines prediction errors for individual engines.
 - Identifies engines with higher prediction errors.
 
 ### 5. RUL Prediction
+
 - Loads the trained model.
 - Predicts Remaining Useful Life for an engine's latest available reading.
 
 ### 6. Additional Experiments
+
 - Feature selection.
 - RUL target capping.
 - Multi-split model evaluation.
@@ -208,6 +212,8 @@ This enhanced version includes additional development and experimentation:
 - Bias calibration experiments.
 
 All results are experimental and should be interpreted within the limitations of the FD001 dataset and evaluation methodology.
+
+## Project Structure
 
 ```text
 Predictive-Maintenance-AI-Enhanced/
@@ -276,14 +282,14 @@ cd Predictive-Maintenance-AI-Enhanced
 
 ### 2. Create a Virtual Environment
 
-On Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-On macOS or Linux:
+**macOS or Linux:**
 
 ```bash
 python -m venv .venv
@@ -304,8 +310,24 @@ Download the FD001 dataset from the [Zenodo dataset record](https://zenodo.org/r
 Place the required raw dataset files in the project's `data/raw/` directory. Follow the filenames and paths expected by the data-preparation scripts before running the experiments.
 
 ### 5. Run the Python Modules
-$env:PYTHONPATH = "src"
 
+From the repository root, set the Python source path.
+
+**Windows PowerShell:**
+
+```powershell
+$env:PYTHONPATH = "src"
+```
+
+**macOS or Linux:**
+
+```bash
+export PYTHONPATH=src
+```
+
+Run the modules:
+
+```bash
 python -m predictive_maintenance.train_baseline
 
 python -m predictive_maintenance.feature_importance
@@ -315,19 +337,6 @@ python -m predictive_maintenance.hyperparameter_tuning
 python -m predictive_maintenance.train_best_model
 
 python -m predictive_maintenance.predict_rul
-
-From the repository root, set the Python source path.
-
-On Windows PowerShell:
-
-```powershell
-$env:PYTHONPATH = "src"
-```
-
-On macOS or Linux:
-
-```bash
-export PYTHONPATH=src
 ```
 
 After the required processed data has been prepared, run the official test evaluation:
@@ -374,6 +383,10 @@ Potential next steps include:
 - Investigating methods designed for limited labeled failure trajectories.
 - Evaluating calibration strategies under more realistic deployment conditions.
 - Improving reproducibility and documenting experimental configurations.
+
+## Acknowledgements
+
+This project builds upon the original [Predictive Maintenance AI repository](https://github.com/haqnawaz82/Predictive-Maintenance-AI) developed by Haq Nawaz.
 
 ## Disclaimer
 
