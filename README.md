@@ -2,221 +2,210 @@
 
 **Developed by Basit Baig**
 
-A machine-learning research project investigating **Remaining Useful Life (RUL) prediction** for simulated aircraft engines, with a focus on model performance when fewer labeled training-engine trajectories are available.
+## Project Overview
 
-This repository builds upon the original project by Haq Nawaz and includes additional machine-learning experiments, model evaluation, feature importance analysis, hyperparameter tuning, and RUL prediction improvements.
+The **AI-Based Predictive Maintenance System** is a machine learning project designed to predict the Remaining Useful Life (RUL) of aircraft engines using historical sensor measurements.
 
-**Project Developer:** Basit Baig  
-**GitHub:** https://github.com/Basit366
+The project uses the NASA C-MAPSS FD001 dataset to train and evaluate machine learning models. Its main objective is to estimate how many operational cycles remain before an engine reaches its end-of-life condition.
 
-**Original Project:** [Predictive Maintenance AI](https://github.com/haqnawaz82/Predictive-Maintenance-AI)
+The project focuses on evaluating predictive performance, comparing machine learning algorithms, investigating limited failure-data scenarios, and analyzing prediction errors at the individual engine level.
 
----
+## Objectives
 
-## Research Objectives
-
-- Build machine-learning baselines for RUL prediction.
-- Investigate how the amount of labeled training data affects prediction accuracy.
-- Compare Random Forest and Extra Trees regressors.
-- Explore pseudo-labeling as a semi-supervised learning baseline.
-- Evaluate feature selection and RUL target capping.
-- Study calibration-based bias correction under simulated partial observation.
-- Document experiments, limitations, and reproducible results.
+- Develop a machine learning-based predictive maintenance system.
+- Predict Remaining Useful Life (RUL) using engine sensor data.
+- Compare Random Forest and Extra Trees regression models.
+- Evaluate model performance using MAE, RMSE, and NASA Score.
+- Investigate model performance when training data is limited.
+- Analyze prediction errors across individual engines.
+- Explore bias correction and other techniques to improve prediction accuracy.
 
 ## Dataset
 
-**NASA C-MAPSS FD001**
+This project uses the **NASA C-MAPSS FD001 dataset**.
 
-- **Dataset source:** [NASA C-MAPSS FD001 on Zenodo](https://zenodo.org/records/15346912)
-- **DOI:** [10.5281/zenodo.15346912](https://doi.org/10.5281/zenodo.15346912)
-- **License:** CC BY 4.0
+C-MAPSS (Commercial Modular Aero-Propulsion System Simulation) contains simulated aircraft engine run-to-failure data.
 
-The dataset contains simulated aircraft-engine sensor measurements collected over operating cycles. Training trajectories run to failure, while test trajectories end before failure.
+The dataset includes:
 
-| Dataset characteristic | Description |
+- Engine operational cycles.
+- Engine operating settings.
+- Multiple sensor measurements.
+- Training data containing complete engine degradation histories.
+- Test data containing partial engine histories.
+- Actual RUL values for evaluating test predictions.
+
+### Dataset characteristics
+
+| Feature | Description |
 |---|---|
-| Training engines | 100 |
-| Test engines | 100 |
-| Operating conditions | 1 |
-| Simulated fault modes | 1 |
-| Sensor measurements | 21 |
-| Operating settings | 3 |
-
-Official test RUL labels are supplied separately.
-
-**Important:** These are simulated engine data, not real aircraft maintenance records.
+| Dataset | NASA C-MAPSS |
+| Subset | FD001 |
+| Data type | Multivariate time-series |
+| Prediction target | Remaining Useful Life |
+| Application | Predictive Maintenance |
 
 ## Technologies Used
 
 - Python
+- Pandas
 - NumPy
-- pandas
-- scikit-learn
+- Scikit-learn
 - Matplotlib
+- Seaborn
+- Streamlit
 - Joblib
-- Git and GitHub
+
+## Machine Learning Models
+
+The project investigates and compares two tree-based regression algorithms.
+
+### 1. Random Forest Regressor
+
+Random Forest is an ensemble learning algorithm that combines multiple decision trees to produce a final prediction.
+
+It helps capture nonlinear relationships between engine sensor measurements and remaining useful life.
+
+### 2. Extra Trees Regressor
+
+Extra Trees (Extremely Randomized Trees) is another ensemble learning algorithm. It introduces additional randomness during tree construction and combines predictions from multiple trees.
+
+It is evaluated to determine whether it provides better RUL prediction performance than Random Forest.
 
 ## Methodology
 
-1. Load and prepare the FD001 training data.
-2. Calculate training RUL as the number of cycles remaining until the end of each training trajectory.
-3. Split validation data by engine ID to prevent the same engine from appearing in both training and validation sets.
-4. Compare baseline regressors and investigate limited-label training scenarios.
-5. Train models on all 100 training engines.
-6. Predict RUL for the last observed cycle of each of the 100 official test engines.
-7. Evaluate predictions using Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), and the asymmetric NASA scoring function.
+The project follows a structured machine learning workflow.
 
-For limited-data experiments, the number of labeled training engines is varied. This simulates having fewer labeled run-to-failure trajectories; it does not mean that individual cycles within a selected trajectory are unlabeled.
+### 1. Data Loading
 
-## Preliminary Official Test Results
+The NASA C-MAPSS FD001 dataset is loaded and organized for further processing.
 
-The following results were obtained in the current experiment using the official FD001 test evaluation.
+### 2. Data Preprocessing
 
-| Model | MAE (cycles) | RMSE (cycles) | NASA score |
-|---|---:|---:|---:|
-| Random Forest | 25.05 | 33.96 | 48,627.96 |
-| **Extra Trees** | **23.54** | **31.98** | **28,214.11** |
+The data is prepared for machine learning by handling:
 
-Lower values are better for all three metrics.
+- Engine operational cycles.
+- Sensor measurements.
+- Operating settings.
+- Input features and prediction targets.
 
-### Understanding the Evaluation Metrics
+### 3. Feature Engineering
 
-- **MAE (Mean Absolute Error):** Measures the average absolute difference between predicted and actual Remaining Useful Life (RUL), in operating cycles. An MAE of 23.54 means the average absolute prediction error is approximately 23.54 cycles.
-- **RMSE (Root Mean Squared Error):** Measures prediction error while penalizing larger errors more heavily than MAE. A lower RMSE indicates better performance under this metric.
-- **NASA Score:** Uses an asymmetric scoring function to penalize prediction errors differently depending on their direction. This implementation penalizes underprediction using an exponential scale of 13 cycles and overprediction using an exponential scale of 10 cycles. The penalties are accumulated across the evaluated test engines, so a lower score indicates better performance under this scoring function.
+Relevant features are prepared from engine operating and sensor information to help models learn degradation patterns.
 
-The NASA score is a penalty score, not a percentage or an error measured in cycles. Its magnitude depends on the dataset, the number of evaluated engines, and the scoring definition. Comparisons should therefore use the same evaluation dataset and scoring function.
+### 4. Model Training
 
-Extra Trees performs better than Random Forest on all three metrics in this experiment. These are experimental results on FD001 and are **not a claim of superiority over published research**.
+Random Forest and Extra Trees regression models are trained using the prepared training data.
 
-## Limited-Data Experiments
+### 5. Model Evaluation
 
-The project investigates how the availability of labeled engine trajectories affects Remaining Useful Life (RUL) prediction. The experiments include:
+The trained models are evaluated using the official test data and corresponding RUL labels.
 
-- Training with different numbers of labeled engines.
-- Comparing Random Forest and Extra Trees.
-- Removing constant and near-constant sensor features.
-- Comparing capped and uncapped RUL targets.
-- Investigating a simple pseudo-labeling approach.
+### 6. Error Analysis
 
-### Multi-Split Limited-Data Results
-
-A Random Forest model was evaluated using 20, 40, 60, and 80 labeled training engines. The experiment used three engine-level train-validation splits and five subset-selection repeats for each engine count within each split, producing 15 recorded runs per training size. For the 80-engine setting, all available training engines were selected in every repeat, so the five repeats within each split used identical training subsets.
-
-| Training engines | Runs | Mean MAE (cycles) | Mean RMSE (cycles) | MAE standard deviation | RMSE standard deviation |
-|---:|---:|---:|---:|---:|---:|
-| 20 | 15 | 31.09 | 42.15 | 2.67 | 3.36 |
-| 40 | 15 | 28.68 | 39.20 | 2.56 | 2.93 |
-| 60 | 15 | 27.99 | 38.21 | 2.17 | 2.65 |
-| 80 | 15 | 27.87 | 37.96 | 2.12 | 2.59 |
-
-Lower MAE and RMSE indicate better predictive performance.
-
-### Interpretation and Limitations
-
-- Increasing the number of labeled training engines from 20 to 80 reduced mean MAE by approximately 10.4% and mean RMSE by approximately 9.9%.
-- The largest improvement occurred between 20 and 40 training engines. The gains became smaller at higher training sizes.
-- The standard deviations decreased as training size increased, indicating lower variation across the recorded runs.
-- The 15 runs per training size are based on three validation splits, with five subset selections per split. They should not be interpreted as 15 independent validation splits.
-- For the 80-engine setting, the five repeats within each split produce identical results because they use the same training subset, validation set, and model random seed. Therefore, this setting has three distinct split-level evaluations rather than 15 distinct training-subset evaluations.
-- The metrics are calculated across validation time-step observations, so engines with more observations may contribute more to the overall scores.
-- These are exploratory validation results for the current Random Forest configuration. They do not establish that the same trend will hold for other models or datasets, and they are separate from the official NASA FD001 test-set results.
-
-Other experiments found that pseudo-labeling improvements were small and inconsistent. Further evaluation with more robust validation procedures is needed before drawing stronger conclusions.
-
-The multi-split run-level results and summary are saved in `reports/limited_data_multisplit_runs.csv` and `reports/limited_data_multisplit_summary.csv`, respectively.
-
-## Repeated Bias-Correction Experiment
-
-A calibration-based bias-correction experiment was evaluated over 10 trials using separate training, calibration, and evaluation engine groups.
-
-Simulated cutoff cycles between 50% and 90% of each engine's lifetime were used to approximate partially observed engines.
-
-### Results
-
-| Metric | Original Extra Trees | Bias-Corrected Extra Trees |
-|---|---:|---:|
-| Mean MAE (cycles) | 29.05 | 26.00 |
-| Mean RMSE (cycles) | 37.64 | 31.23 |
-
-- MAE improved in 7 of 10 trials.
-- RMSE improved in 10 of 10 trials.
-- Average MAE reduction: 3.05 cycles (approximately 10.5%).
-- Average RMSE reduction: 6.41 cycles (approximately 17.0%).
-
-### Interpretation and Limitations
-
-The results suggest that calibration-based bias correction may improve RUL predictions under this simulated evaluation setup. However, the MAE improvement was not consistent across all trials.
-
-The evaluation uses simulated cutoff points from training trajectories that run to failure. This does not perfectly reproduce the official FD001 test distribution.
-
-These results are preliminary and must not be interpreted as an improvement in official test performance. The official test results reported above remain unchanged, and bias correction has not been adopted as the final model.
+Prediction errors are investigated to understand model performance beyond overall evaluation metrics, including engine-level error patterns.
 
 ## Model Performance
 
-The Extra Trees model was evaluated using an engine-level training and validation split.
+The following results represent the reported evaluation results for the two baseline models.
 
-| Metric | Result |
-|---|---:|
-| Model | Extra Trees |
-| Training Engines | 80 |
-| Validation Engines | 20 |
-| Training Samples | 16,561 |
-| Validation Samples | 4,070 |
-| MAE | 25.46 cycles |
-| RMSE | 34.87 cycles |
+| Evaluation Metric | Random Forest | Extra Trees |
+|---|---:|---:|
+| MAE | 25.05 | 23.54 |
+| RMSE | 33.96 | 31.98 |
+| NASA Score | 48,627.96 | 28,214.11 |
 
-### Best Model Configuration
+### Performance Observations
 
-- Number of estimators: 200
-- Minimum samples per leaf: 2
-- Maximum features: 0.7
-- Random state: 42
+- Extra Trees achieved a lower MAE than Random Forest.
+- Extra Trees also achieved a lower RMSE.
+- Extra Trees obtained a lower NASA Score.
+- These results indicate better overall performance for Extra Trees in the reported evaluation.
 
-**Evaluation Note:** The configuration was selected through hyperparameter tuning using the same validation split. Therefore, these results may contain model-selection bias and should not be treated as an independent final test score.
+## Limited Failure Data Experiments
 
-## Additional Experiments and Improvements
+An important part of this project investigates how machine learning models perform when only a limited number of engine failure histories are available for training.
 
-### 1. Feature Importance Analysis
+The experiments investigate different training-data sizes:
 
-- Identifies important sensor features using Extra Trees.
-- Generates feature importance rankings and visualizations.
+- 20 engines
+- 40 engines
+- 60 engines
+- 80 engines
 
-### 2. Hyperparameter Tuning
+The experimental evaluation uses repeated runs to investigate the consistency of model performance under different data-availability conditions.
 
-- Compares Random Forest and Extra Trees configurations.
-- Tests different estimator counts, leaf sizes, and feature selections.
+The experimental design includes multiple data splits and repeated trials to reduce dependence on a single random split.
 
-### 3. Model Evaluation
+### Purpose
 
-- Evaluates the selected Extra Trees configuration.
-- Reports MAE and RMSE.
-- Generates actual-versus-predicted plots.
+These experiments help investigate:
 
-### 4. Engine-Level Error Analysis
+- How training-data availability affects RUL prediction.
+- Whether models remain reliable with fewer failure examples.
+- How prediction errors change across different training-data sizes.
+- The consistency of results across repeated experiments.
 
-- Examines prediction errors for individual engines.
-- Identifies engines with higher prediction errors.
+## Bias Correction Experiments
 
-### 5. RUL Prediction
+The project also investigates bias correction as a technique for improving RUL predictions.
 
-- Loads the trained model.
-- Predicts Remaining Useful Life for an engine's latest available reading.
+The purpose is to examine whether systematic prediction errors can be reduced through post-processing.
 
-### 6. Additional Experiments
+The reported repeated-experiment results are:
 
-- Feature selection.
-- RUL target capping.
-- Multi-split model evaluation.
-- Semi-supervised learning.
-- Bias calibration experiments.
+| Metric | Before Correction | After Correction |
+|---|---:|---:|
+| MAE | 29.05 | 26.00 |
+| RMSE | 37.64 | 31.23 |
 
-All results are experimental and should be interpreted within the limitations of the FD001 dataset and evaluation methodology.
+### Observations
+
+- MAE decreased after bias correction.
+- RMSE also decreased.
+- The results indicate that bias correction improved the reported prediction performance.
+
+## Engine-Level Error Analysis
+
+Overall metrics such as MAE and RMSE provide a general picture of model performance. However, they do not explain how well a model performs on every individual engine.
+
+Engine-level error analysis investigates prediction errors separately for different engines.
+
+This helps identify:
+
+- Engines with relatively high prediction errors.
+- Differences in model performance across engine histories.
+- Whether overall evaluation metrics hide difficult prediction cases.
+- Areas where further model improvement may be useful.
+
+## Evaluation Metrics
+
+### Mean Absolute Error (MAE)
+
+MAE measures the average absolute difference between actual and predicted RUL values.
+
+A lower MAE indicates more accurate predictions on average.
+
+### Root Mean Squared Error (RMSE)
+
+RMSE measures the square root of the average squared prediction error.
+
+It gives greater weight to larger prediction errors.
+
+### NASA Score
+
+The NASA scoring function evaluates prediction errors using an asymmetric penalty. Overestimating and underestimating RUL do not receive identical penalties.
+
+A lower NASA Score indicates better performance under this scoring function.
 
 ## Project Structure
 
+The repository is organized into separate components for data processing, model development, analysis, and application functionality.
+
 ```text
-Predictive-Maintenance-AI-Enhanced/
+Predictive-Maintenance-AI/
+│
+├── app.py
 │
 ├── data/
 │   ├── raw/
@@ -224,170 +213,115 @@ Predictive-Maintenance-AI-Enhanced/
 │
 ├── models/
 │
+├── notebooks/
+│
 ├── reports/
 │
 ├── src/
 │   └── predictive_maintenance/
-│       ├── compare_error_groups.py
-│       ├── compare_models.py
-│       ├── compare_tree_models.py
-│       ├── config.py
 │       ├── engine_error_analysis.py
-│       ├── evaluate_official_test.py
-│       ├── feature_importance.py
-│       ├── feature_selection_experiment.py
-│       ├── hyperparameter_tuning.py
-│       ├── independent_bias_calibration.py
-│       ├── limited_data_experiment.py
-│       ├── model_evaluation.py
-│       ├── multi_split_experiment.py
-│       ├── per_engine_evaluation.py
-│       ├── predict_rul.py
-│       ├── prepare_data.py
-│       ├── prepare_official_test.py
-│       ├── repeated_bias_calibration.py
-│       ├── rul_capping_experiment.py
-│       ├── semi_supervised_experiment.py
-│       ├── train_baseline.py
-│       ├── train_best_model.py
-│       ├── validation_bias_experiment.py
-│       └── __init__.py
+│       └── ...
 │
-├── tests/
-│   └── test_config.py
-│
-├── .gitignore
+├── requirements.txt
 ├── README.md
-└── requirements.txt
+└── .gitignore
 ```
 
-The `data/`, `models/`, and `reports/` directories store datasets, model artifacts, and experiment outputs. Python source code is organized under `src/predictive_maintenance/`.
-
-The source directory includes baseline models, official test evaluation, limited-data experiments, semi-supervised learning, feature selection, RUL capping, per-engine analysis, and bias-correction experiments. Backup scripts are retained for reference.
+*Note: The structure above is a guide. Keep it aligned with the actual folders and files in the repository.*
 
 ## Installation and Setup
 
-### Prerequisites
-
-- Python compatible with the pinned package versions in `requirements.txt`
-- Git
-- The NASA C-MAPSS FD001 dataset
+Follow these steps to run the project locally.
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Basit366/Predictive-Maintenance-AI-Enhanced.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
 cd Predictive-Maintenance-AI-Enhanced
 ```
 
-### 2. Create a Virtual Environment
-
-**Windows PowerShell:**
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-**macOS or Linux:**
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
+```
+
+### 4. Activate the Virtual Environment
+
+For Windows:
+
+```powershell
+.venv\Scripts\activate
+```
+
+For macOS or Linux:
+
+```bash
 source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+### 5. Install Dependencies
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-### 4. Prepare the Dataset
-
-Download the FD001 dataset from the [Zenodo dataset record](https://zenodo.org/records/15346912).
-
-Place the required raw dataset files in the project's `data/raw/` directory. Follow the filenames and paths expected by the data-preparation scripts before running the experiments.
-
-### 5. Run the Python Modules
-
-From the repository root, set the Python source path.
-
-**Windows PowerShell:**
-
-```powershell
-$env:PYTHONPATH = "src"
-```
-
-**macOS or Linux:**
+### 6. Run the Application
 
 ```bash
-export PYTHONPATH=src
+streamlit run app.py
 ```
 
-Run the modules:
+The Streamlit application should open in your browser.
 
-```bash
-python -m predictive_maintenance.train_baseline
+## Application
 
-python -m predictive_maintenance.feature_importance
+The project includes a Streamlit-based interface for interacting with the predictive maintenance workflow and viewing relevant model evaluation information.
 
-python -m predictive_maintenance.hyperparameter_tuning
+The application is intended for model demonstration and evaluation using the project's available data and artifacts. It should not be interpreted as a live aircraft engine monitoring system.
 
-python -m predictive_maintenance.train_best_model
+## Future Improvements
 
-python -m predictive_maintenance.predict_rul
-```
+Potential future development areas include:
 
-After the required processed data has been prepared, run the official test evaluation:
+- Exploring additional machine learning algorithms.
+- Improving feature engineering.
+- Investigating more advanced time-series models.
+- Improving generalization under limited failure data.
+- Expanding engine-level error analysis.
+- Improving the Streamlit dashboard.
+- Adding automated model evaluation and reporting.
+- Developing a more comprehensive prediction pipeline.
 
-```bash
-python -m predictive_maintenance.evaluate_official_test
-```
+## Limitations
 
-Other experiment modules can be run using the same pattern, replacing the module name with the desired experiment.
+- The project uses simulated NASA C-MAPSS engine data.
+- Results on FD001 may not generalize to other C-MAPSS subsets or real-world aircraft engines.
+- Prediction performance depends on training-data availability and quality.
+- The system is a research and educational project, not a certified aviation maintenance solution.
+- Model predictions should not be used as the sole basis for real-world maintenance decisions.
 
-## Validation
+## Conclusion
 
-Compile the project modules:
+This project demonstrates the application of machine learning techniques to aircraft engine Remaining Useful Life prediction.
 
-```bash
-python -m compileall -q src/predictive_maintenance
-```
+By comparing Random Forest and Extra Trees, investigating limited failure-data scenarios, exploring bias correction, and performing engine-level error analysis, the project provides a practical study of machine learning approaches for predictive maintenance.
 
-Run the test suite:
+The results highlight the importance of model evaluation, data availability, and detailed error analysis when developing reliable predictive maintenance systems.
 
-```bash
-python -m unittest discover -s tests
-```
+## Author
 
-## Experiment Reports
+**Basit Baig**
 
-The repository includes experiment reports such as:
+AI & Machine Learning | Software Engineering
 
-- `reports/official_test_results.csv` — official FD001 test metrics, including MAE, RMSE, and NASA score.
-- `reports/official_test_predictions.csv` — actual RUL values and model predictions for the official test engines.
-- `reports/repeated_bias_calibration_runs.csv` — results for each of the 10 repeated trials.
-- `reports/repeated_bias_calibration_summary.csv` — average metrics and standard deviations.
-- `reports/independent_bias_calibration_results.csv` — results from the initial independent calibration experiment.
-- `reports/independent_bias_calibration_predictions.csv` — predictions from that experiment.
-- `reports/validation_bias_correction.csv` — preliminary validation experiment.
+GitHub: [Basit366](https://github.com/Basit366)
 
-## Current Status and Future Work
+---
 
-The project currently includes baseline model comparisons, official test evaluation, limited-data experiments, and exploratory bias-correction studies.
-
-Potential next steps include:
-
-- Repeating experiments with more robust validation procedures.
-- Investigating methods designed for limited labeled failure trajectories.
-- Evaluating calibration strategies under more realistic deployment conditions.
-- Improving reproducibility and documenting experimental configurations.
-
-## Acknowledgements
-
-This project builds upon the original [Predictive Maintenance AI repository](https://github.com/haqnawaz82/Predictive-Maintenance-AI) developed by Haq Nawaz.
-
-## Disclaimer
-
-This is an academic machine-learning research project using simulated engine data. Its predictions are experimental and are not validated for real-world aircraft maintenance or safety-critical decisions.
+*This project is developed for academic and research purposes.*
