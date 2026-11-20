@@ -1,13 +1,12 @@
 # AI-Based Predictive Maintenance with Limited Failure Data
 
-
 ## Project Overview
 
 The **AI-Based Predictive Maintenance System** is a machine learning project designed to predict the Remaining Useful Life (RUL) of aircraft engines using historical sensor measurements.
 
 The project uses the NASA C-MAPSS FD001 dataset to train and evaluate machine learning models. Its main objective is to estimate how many operational cycles remain before an engine reaches its end-of-life condition.
 
-The project focuses on predictive performance, model comparison, limited training-data experiments, bias correction, and engine-level error analysis.
+The project focuses on predictive performance, model comparison, limited training-data experiments, bias correction, feature importance analysis, and engine-level error analysis.
 
 ## Objectives
 
@@ -17,6 +16,7 @@ The project focuses on predictive performance, model comparison, limited trainin
 - Evaluate model performance using MAE, RMSE, and NASA Score.
 - Investigate model performance when training data is limited.
 - Analyze prediction errors across individual engines.
+- Investigate feature importance and its stability across different data splits.
 - Explore bias correction and other techniques to improve prediction accuracy.
 
 ## Dataset
@@ -89,7 +89,9 @@ The project follows a structured machine learning workflow.
 4. **Model Training:** Train Random Forest and Extra Trees regression models.
 5. **Model Evaluation:** Evaluate predictions using official test data and RUL labels.
 6. **Limited-Data Experiments:** Investigate model performance using different numbers of training engines.
-7. **Error Analysis:** Examine prediction errors and performance across individual engines.
+7. **Feature Importance Analysis:** Identify influential sensor features using permutation importance.
+8. **Stability Analysis:** Evaluate whether feature importance rankings remain consistent across different data splits.
+9. **Error Analysis:** Examine prediction errors and performance across individual engines.
 
 ## Official Test Evaluation
 
@@ -172,6 +174,110 @@ This produces 60 training runs per model, or 120 model training runs in total.
 
 These findings suggest that Extra Trees provided a modest but consistent advantage over Random Forest under the tested limited-data conditions.
 
+## Feature Importance Analysis
+
+Feature importance analysis was conducted to identify which engine sensor measurements contribute most to RUL prediction.
+
+Permutation importance was used to measure the effect of shuffling individual features on model performance.
+
+### Experimental Setup
+
+- Models: Random Forest and Extra Trees.
+- Dataset: NASA C-MAPSS FD001.
+- Validation strategy: GroupShuffleSplit (80/20).
+- Random seed: 42.
+- Permutation importance repeats: 5.
+- Evaluation metric: Negative Mean Absolute Error.
+
+### Key Findings
+
+- Sensor 9 and Sensor 11 showed particularly high permutation importance.
+- Both models identified these sensors as influential features.
+- The models showed some differences in the importance assigned to other sensors.
+
+Permutation importance represents the increase in prediction error when a feature is shuffled. Higher values indicate greater predictive contribution in the evaluated experiment, but do not establish causation.
+
+### Feature Importance Model Comparison
+
+![Feature Importance Model Comparison](reports/permutation_feature_importance.png)
+
+## Feature Importance Stability Analysis
+
+To investigate whether important features remain consistent across different training and validation splits, an additional feature importance stability experiment was conducted.
+
+The experiment compares Random Forest and Extra Trees using permutation importance across three different random seeds.
+
+### Experimental Setup
+
+| Parameter | Configuration |
+|---|---|
+| Models | Random Forest and Extra Trees |
+| Dataset | NASA C-MAPSS FD001 |
+| Validation strategy | GroupShuffleSplit |
+| Training/validation split | 80/20 |
+| Random seeds | 42, 123, 2026 |
+| Permutation repeats | 5 |
+| Evaluation metric | Negative Mean Absolute Error |
+| Total model runs | 6 |
+
+The same validation methodology was applied to both models to support a consistent comparison.
+
+### Feature Importance Stability Results
+
+The experiment produced the following top features:
+
+**Random Forest**
+
+| Feature | Mean Importance | Std Importance | Rank |
+|---|---:|---:|---:|
+| sensor_9 | 7.7893 | 1.0905 | 1 |
+| sensor_11 | 7.4466 | 0.5066 | 2 |
+| sensor_14 | 1.7038 | 0.0606 | 3 |
+| sensor_4 | 1.6118 | 0.2702 | 4 |
+| sensor_12 | 1.1743 | 0.2531 | 5 |
+
+**Extra Trees**
+
+| Feature | Mean Importance | Std Importance | Rank |
+|---|---:|---:|---:|
+| sensor_9 | 4.2840 | 0.8709 | 1 |
+| sensor_11 | 3.8848 | 0.5727 | 2 |
+| sensor_4 | 1.6783 | 0.2487 | 4 |
+| sensor_12 | 1.6367 | 0.3682 | 5 |
+| sensor_7 | 1.0371 | 0.3478 | 6 |
+
+### Key Findings
+
+- Sensor 9 ranked first in both models.
+- Sensor 11 ranked second in both models.
+- Both models consistently identified these two sensors as highly influential.
+- Other sensor rankings differed between the models.
+- Standard deviation across the three splits provides a descriptive measure of importance variability.
+- Lower standard deviation indicates more consistent importance values across the evaluated splits.
+
+These findings suggest that sensor 9 and sensor 11 are consistently influential features in the evaluated FD001 experiments.
+
+The stability results are descriptive and are based on three data splits; they should not be interpreted as proof of statistical significance.
+
+### Feature Importance Comparison
+
+![Feature Importance Stability Comparison](reports/feature_importance_stability_comparison.png)
+
+### Feature Importance Stability
+
+![Feature Importance Stability Standard Deviation](reports/feature_importance_stability_std.png)
+
+### Top 10 Feature Ranking
+
+![Top 10 Feature Ranking](reports/feature_importance_top10_ranking.png)
+
+### Generated Reports
+
+- `reports/permutation_feature_importance.csv`
+- `reports/feature_importance_model_comparison.csv`
+- `reports/feature_importance_stability_runs.csv`
+- `reports/feature_importance_stability_summary.csv`
+
 ## Per-Engine Evaluation
 
 Overall metrics such as MAE and RMSE provide a general picture of model performance. However, they do not explain how well a model performs on every individual engine.
@@ -208,6 +314,8 @@ The reported repeated-experiment results are:
 - RMSE also decreased.
 - The results indicate improved prediction performance in the reported experiment.
 
+These results apply to the reported bias correction experiment and should be interpreted separately from the official test evaluation.
+
 ## Engine-Level Error Analysis
 
 Engine-level error analysis investigates prediction errors separately for different engines.
@@ -238,14 +346,16 @@ A lower NASA Score indicates better performance under this scoring function.
 ## Project Structure
 
 ```text
-Predictive-Maintenance-AI/
+Predictive-Maintenance-AI-Enhanced/
 │
 ├── app.py
+│
 ├── data/
 │   ├── raw/
 │   └── processed/
 │
 ├── models/
+│
 ├── reports/
 │   ├── official_test_results.csv
 │   ├── official_test_predictions.csv
@@ -253,7 +363,15 @@ Predictive-Maintenance-AI/
 │   ├── limited_data_model_comparison_summary.csv
 │   ├── limited_data_mae_comparison.png
 │   ├── limited_data_rmse_comparison.png
-│   └── limited_data_stability_comparison.png
+│   ├── limited_data_stability_comparison.png
+│   ├── permutation_feature_importance.csv
+│   ├── feature_importance_model_comparison.csv
+│   ├── permutation_feature_importance.png
+│   ├── feature_importance_stability_runs.csv
+│   ├── feature_importance_stability_summary.csv
+│   ├── feature_importance_stability_comparison.png
+│   ├── feature_importance_stability_std.png
+│   └── feature_importance_top10_ranking.png
 │
 ├── src/
 │   └── predictive_maintenance/
@@ -263,6 +381,10 @@ Predictive-Maintenance-AI/
 │       ├── per_engine_evaluation.py
 │       ├── compare_limited_data_models.py
 │       ├── plot_limited_data_comparison.py
+│       ├── feature_importance.py
+│       ├── compare_feature_importance.py
+│       ├── feature_importance_stability.py
+│       ├── plot_feature_importance_stability.py
 │       └── ...
 │
 ├── requirements.txt
@@ -312,36 +434,54 @@ pip install -r requirements.txt
 
 ### 6. Prepare Training Data
 
-```bash
+```powershell
 $env:PYTHONPATH = "src"
 python -m predictive_maintenance.prepare_data
 ```
 
 ### 7. Prepare Official Test Data
 
-```bash
+```powershell
 python -m predictive_maintenance.prepare_official_test
 ```
 
 ### 8. Run Official Test Evaluation
 
-```bash
+```powershell
 python -m predictive_maintenance.evaluate_official_test
 ```
 
 ### 9. Run Limited-Data Model Comparison
 
-```bash
+```powershell
 python -m predictive_maintenance.compare_limited_data_models
 ```
 
-### 10. Generate Comparison Graphs
+### 10. Generate Limited-Data Comparison Graphs
 
-```bash
+```powershell
 python -m predictive_maintenance.plot_limited_data_comparison
 ```
 
-### 11. Run the Application
+### 11. Run Feature Importance Analysis
+
+```powershell
+python -m predictive_maintenance.compare_feature_importance
+```
+
+### 12. Run Feature Importance Stability Experiment
+
+```powershell
+python -m predictive_maintenance.feature_importance_stability
+```
+
+### 13. Generate Feature Importance Stability Graphs
+
+```powershell
+python -m predictive_maintenance.plot_feature_importance_stability
+```
+
+### 14. Run the Application
 
 ```bash
 streamlit run app.py
@@ -364,6 +504,7 @@ Potential future development areas include:
 - Investigating more advanced time-series models.
 - Improving generalization under limited failure data.
 - Expanding engine-level error analysis.
+- Investigating additional feature selection techniques.
 - Improving the Streamlit dashboard.
 - Adding automated model evaluation and reporting.
 - Developing a more comprehensive prediction pipeline.
@@ -373,6 +514,7 @@ Potential future development areas include:
 - The project uses simulated NASA C-MAPSS engine data.
 - Results on FD001 may not generalize to other C-MAPSS subsets or real-world aircraft engines.
 - Prediction performance depends on training-data availability and quality.
+- Feature importance indicates predictive contribution, not causal relationships.
 - The system is a research and educational project, not a certified aviation maintenance solution.
 - Model predictions should not be used as the sole basis for real-world maintenance decisions.
 
@@ -380,9 +522,9 @@ Potential future development areas include:
 
 This project demonstrates the application of machine learning techniques to aircraft engine Remaining Useful Life prediction.
 
-By comparing Random Forest and Extra Trees, investigating limited training-data scenarios, exploring bias correction, and performing engine-level error analysis, the project provides a practical study of machine learning approaches for predictive maintenance.
+By comparing Random Forest and Extra Trees, investigating limited training-data scenarios, exploring bias correction, analyzing feature importance stability, and performing engine-level error analysis, the project provides a practical study of machine learning approaches for predictive maintenance.
 
-The experimental results show that Extra Trees achieved better performance than Random Forest in the reported official test and limited-data comparisons.
+The experimental results show that Extra Trees achieved better performance than Random Forest in the reported official test and limited-data comparisons. The feature importance experiments also identified sensor 9 and sensor 11 as consistently influential features across the evaluated data splits.
 
 ## Author
 
